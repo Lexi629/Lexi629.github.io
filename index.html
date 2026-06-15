@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>我們的專屬空間</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #fffbfb;
+            --text-primary: #4a3535;
+            --text-secondary: #8c7373;
+            --border-color: #f5e6e6;
+            --accent-color: #f472b6;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+        }
+        body {
+            font-family: var(--font-family);
+            background-color: #fdf2f2;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        /* 方案 A：打字框優化 */
+        .message-input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: var(--font-family);
+            line-height: 1.4;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-all;
+            min-height: 36px;
+            max-height: 160px;              /* 提高最大高度限制 */
+            overflow-y: auto;               /* 允許直向滾動 */
+            overscroll-behavior: contain;   /* 防止滾動事件穿透到外層 */
+            -webkit-overflow-scrolling: touch; /* 優化 iOS 滾動流暢度 */
+        }
+        /* 隱藏滾動條但保持功能 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+    </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen shadow-2xl bg-gradient-to-b from-rose-50/50 to-purple-50/50 flex flex-col relative pb-20">
+
+    <!-- ==================== 1. 心動密碼：初見日入場驗證 ==================== -->
+    <div id="lock-screen" class="fixed inset-0 bg-gradient-to-br from-rose-50 to-purple-50 z-[9999] flex items-center justify-center p-4 transition-all duration-700">
+        <div class="glass max-w-sm w-full p-8 rounded-3xl shadow-xl border border-rose-100 text-center space-y-6 backdrop-blur-md">
+            <div class="w-14 h-14 bg-rose-100 rounded-full flex items-center justify-center mx-auto text-rose-400 text-lg shadow-inner animate-pulse">
+                <i class="fa-solid fa-key"></i>
+            </div>
+            <div class="space-y-3">
+                <h3 class="text-lg font-bold text-rose-900 tracking-wider">尋光而來，星河皆為序章</h3>
+                <p class="text-xs text-rose-600/70 leading-relaxed px-2">
+                    踏入這片專屬於我們的星空前，請留下一枚時間的鑰匙。<br>
+                    這裡封存了所有的溫柔與呢喃，只對記憶中的那一天開放。
+                </p>
+            </div>
+            <hr class="border-rose-100/60">
+            <div class="space-y-3">
+                <label for="first-meet-input" class="block text-xs font-medium text-rose-800 italic">
+                    「你還記得，我們最初相見的那一天嗎？」
+                </label>
+                <input type="text" id="first-meet-input" placeholder="請輸入初見日（如：727）" 
+                       class="w-full text-center px-4 py-2.5 border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400/50 bg-white/60 text-rose-900 tracking-widest font-mono text-base transition-all" />
+            </div>
+            <button onclick="verifyFirstMeetDate()" 
+                    class="w-full py-2.5 bg-gradient-to-r from-rose-400 to-purple-400 text-white font-medium rounded-xl shadow-md hover:from-rose-500 hover:to-purple-500 active:scale-[0.98] transition-all tracking-widest text-xs">
+                開啟專屬時空
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ==================== 頂部主頁大卡片區 ==================== -->
+    <div id="main-header" class="relative h-64 bg-cover bg-center transition-all duration-500" style="background-image: url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=800');">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+        <div class="absolute top-4 right-4 z-10">
+            <label class="cursor-pointer bg-black/30 hover:bg-black/50 text-white px-3 py-1 rounded-full text-xs backdrop-blur-sm transition-all flex items-center gap-1">
+                <i class="fa-solid fa-camera"></i> 更換背景
+                <input type="file" id="header-bg-upload" accept="image/*" class="hidden" onchange="changeHeaderBg(event)">
+            </label>
+        </div>
+        <div class="absolute bottom-6 left-6 text-white space-y-1">
+            <h1 class="text-2xl font-bold tracking-wide">me & you</h1>
+            <p class="text-xs opacity-90 italic">兩顆纏繞的心，會走同一條路。</p>
+        </div>
+    </div>
+
+
+    <!-- ==================== 主內容分頁容器 ==================== -->
+    <main class="flex-1 p-4 space-y-4 overflow-y-auto no-scrollbar">
+        
+        <!-- 【分頁 1：大廳/首頁】 -->
+        <div id="tab-home" class="tab-panel active space-y-4">
+            
+            <!-- 參考 1781455931352.jpeg 的音樂 & 紀念日雙欄區塊 -->
+            <div class="grid grid-cols-2 gap-4">
+                <!-- 左欄：音樂播放器 -->
+                <div class="glass p-4 rounded-2xl shadow-sm border border-rose-100/50 flex flex-col justify-between h-40 relative">
+                    <div class="flex justify-between items-start">
+                        <span id="play-status" class="text-[10px] bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full font-medium">已暫停</span>
+                        <i class="fa-solid fa-music text-xs text-rose-300"></i>
+                    </div>
+                    <div class="my-1">
+                        <h4 class="text-xs font-bold truncate">世界上的另一個我</h4>
+                        <p class="text-[10px] text-rose-600/70 truncate mt-0.5">親愛的你呀</p>
+                    </div>
+                    <audio id="bg-audio" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop></audio>
+                    <div class="w-full bg-rose-200/50 h-1 rounded-full overflow-hidden mb-1">
+                        <div id="audio-progress" class="bg-rose-400 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                    <div class="flex justify-center items-center gap-4 text-rose-500">
+                        <button onclick="prevTrack()" class="hover:text-rose-600 text-[10px]"><i class="fa-solid fa-backward-step"></i></button>
+                        <button onclick="togglePlay()" id="play-btn" class="w-6 h-6 bg-rose-100 rounded-full flex items-center justify-center hover:bg-rose-200 text-[10px]"><i class="fa-solid fa-play ml-0.5"></i></button>
+                        <button onclick="nextTrack()" class="hover:text-rose-600 text-[10px]"><i class="fa-solid fa-forward-step"></i></button>
+                    </div>
+                </div>
+
+                <!-- 右欄：紀念日計時器 -->
+                <div class="glass p-4 rounded-2xl shadow-sm border border-rose-100/50 flex flex-col justify-between items-center h-40 text-center">
+                    <span class="text-xs text-rose-600/80 font-medium">在一起已經</span>
+                    <div class="flex flex-col items-center justify-center my-auto">
+                        <span id="anniversary-days" class="text-3xl font-bold text-rose-900 tracking-tight">0</span>
+                        <span class="text-[9px] text-rose-400 font-medium tracking-wider mt-0.5">DAYS</span>
+                    </div>
+                    <span class="text-[9px] bg-rose-50 border border-rose-100 px-2 py-0.5 rounded text-rose-600/70 font-mono">2024-04-11 星期四</span>
+                </div>
+            </div>
+
+            <!-- 功能選單網格 -->
+            <div class="grid grid-cols-4 gap-3">
+                <button onclick="switchTab('chat')" class="glass p-3 rounded-xl flex flex-col items-center gap-1.5 border border-rose-100/30 active:scale-95 transition-all text-rose-700">
+                    <i class="fa-solid fa-comments text-lg"></i><span class="text-xs">聊天</span>
+                </button>
+                <button onclick="switchTab('moments')" class="glass p-3 rounded-xl flex flex-col items-center gap-1.5 border border-rose-100/30 active:scale-95 transition-all text-rose-700">
+                    <i class="fa-solid fa-camera-retro text-lg"></i><span class="text-xs">朋友圈</span>
+                </button>
+                <button onclick="switchTab('map')" class="glass p-3 rounded-xl flex flex-col items-center gap-1.5 border border-rose-100/30 active:scale-95 transition-all text-rose-700">
+                    <i class="fa-solid fa-map-location-dot text-lg"></i><span class="text-xs">Zmilk地圖</span>
+                </button>
+                <button onclick="alert('日記本功能正在籌備中，敬請期待！')" class="glass p-3 rounded-xl flex flex-col items-center gap-1.5 border border-rose-100/30 active:scale-95 transition-all text-rose-700">
+                    <i class="fa-solid fa-book-heart text-lg"></i><span class="text-xs">日記本</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 【分頁 2：聊天室】 -->
+        <div id="tab-chat" class="tab-panel space-y-4">
+            <div class="glass rounded-2xl p-4 h-96 flex flex-col border border-rose-100/50 shadow-inner">
+                <div id="chat-box" class="flex-1 overflow-y-auto space-y-3 pr-1 no-scrollbar">
+                    <div class="flex gap-2 items-start"><div class="w-8 h-8 rounded-full bg-rose-200 flex-shrink-0"></div><div class="bg-white p-2.5 rounded-2xl rounded-tl-none text-xs shadow-sm max-w-[75%]">今天也是美好的一天，想跟我說點什麼嗎？</div></div>
+                </div>
+                <div class="mt-3 flex gap-2 items-end border-t border-rose-100/50 pt-2">
+                    <div id="chat-input" class="message-input" contenteditable="true" placeholder="輸入訊息..."></div>
+                    <button onclick="sendChatMessage()" class="bg-rose-400 text-white w-9 h-9 rounded-full flex items-center justify-center shadow-md hover:bg-rose-500 active:scale-90 transition-all flex-shrink-0"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 【分頁 3：朋友圈】 -->
+        <div id="tab-moments" class="tab-panel space-y-4">
+            <!-- 朋友圈頂部背景 -->
+            <div id="moments-bg" class="h-36 rounded-2xl bg-cover bg-center relative shadow-sm" style="background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800');">
+                <div class="absolute bottom-3 right-3 flex items-center gap-2">
+                    <span class="text-white font-bold text-sm drop-shadow">我們的日常</span>
+                    <label class="cursor-pointer bg-black/40 text-white px-2 py-0.5 rounded text-[10px] backdrop-blur-sm">
+                        換封面 <input type="file" id="moment-bg-upload" accept="image/*" class="hidden" onchange="changeMomentBg(event)">
+                    </label>
+                </div>
+            </div>
+            <!-- 動態列表 -->
+            <div class="space-y-3" id="moments-list">
+                <div class="glass p-4 rounded-2xl border border-rose-100/30 space-y-2 shadow-sm">
+                    <div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full bg-purple-200"></div><span class="text-xs font-bold">夢角</span></div>
+                    <p class="text-xs leading-relaxed">和你在一起的每一刻，都像是按下了幸福的快門。📸</p>
+                    <span class="text-[10px] text-rose-400 block">剛剛</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 【分頁 4：Zmilk 地圖】 -->
+        <div id="tab-map" class="tab-panel space-y-4">
+            <div class="glass p-4 rounded-2xl border border-rose-100/50 text-center space-y-4 relative overflow-hidden">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-bold text-rose-800"><i class="fa-solid fa-location-dot mr-1"></i> Zmilk 戀愛足跡地圖</h3>
+                    <!-- 已修復：設定按鈕不再無反應 -->
+                    <button onclick="openMapSettings()" class="text-rose-400 hover:text-rose-600 active:scale-90 transition-all text-xs"><i class="fa-solid fa-gear"></i> 設定</button>
+                </div>
+                <div class="h-64 bg-rose-50 rounded-xl border border-dashed border-rose-200 flex flex-col items-center justify-center p-4 text-center space-y-2 relative">
+                    <i class="fa-solid fa-map-marked-alt text-4xl text-rose-300 animate-bounce"></i>
+                    <p class="text-xs text-rose-700 font-medium">打卡地圖功能模組已載入</p>
+                    <p class="text-[10px] text-rose-400 max-w-[80%]">點擊設定按鈕可管理打卡點。未來可串接第三方 Map API 實現精準標記。</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+
+    <!-- ==================== 地圖設定彈窗 (修復功能) ==================== -->
+    <div id="map-modal" class="fixed inset-0 bg-black/40 z-[999] hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="glass max-w-xs w-full p-5 rounded-2xl border border-rose-100 space-y-4 animate-fade-in">
+            <h4 class="text-sm font-bold text-rose-900"><i class="fa-solid fa-map-pin mr-1"></i> 管理打卡足跡</h4>
+            <p class="text-[11px] text-rose-600/70 leading-relaxed">你可以在此新增或清除你們共同旅行與留下回憶的地點標記。</p>
+            <div class="space-y-2">
+                <button onclick="alert('已模擬新增足跡打卡點！')" class="w-full py-2 bg-rose-400 text-white rounded-lg text-xs font-medium shadow-sm hover:bg-rose-500 transition-all">新增目前位置打卡</button>
+                <button onclick="alert('已成功重設地圖資料！')" class="w-full py-2 bg-stone-100 text-stone-600 rounded-lg text-xs font-medium hover:bg-stone-200 transition-all">清除所有足跡資料</button>
+            </div>
+            <button onclick="closeMapSettings()" class="w-full text-center text-xs text-rose-400 hover:text-rose-600 pt-1 block border-t border-rose-100/50">關閉視窗</button>
+        </div>
+    </div>
+
+
+    <!-- ==================== 底部固定導覽列 ==================== -->
+    <nav class="fixed bottom-0 max-w-md w-full h-16 glass border-t border-rose-100/60 shadow-lg flex items-center justify-around px-2 z-50 rounded-t-3xl">
+        <button onclick="switchTab('home')" class="nav-btn flex flex-col items-center gap-1 text-rose-400 font-medium"><i class="fa-solid fa-house-heart text-base"></i><span class="text-[10px]">首頁</span></button>
+        <button onclick="switchTab('chat')" class="nav-btn flex flex-col items-center gap-1 text-stone-400"><i class="fa-solid fa-message-heart text-base"></i><span class="text-[10px]">聊天</span></button>
+        <button onclick="switchTab('moments')" class="nav-btn flex flex-col items-center gap-1 text-stone-400"><i class="fa-solid fa-heart-circle-plus text-base"></i><span class="text-[10px]">朋友圈</span></button>
+        <button onclick="switchTab('map')" class="nav-btn flex flex-col items-center gap-1 text-stone-400"><i class="fa-solid fa-earth-asia text-base"></i><span class="text-[10px]">地圖</span></button>
+    </nav>
+
+
+    <!-- ==================== JAVASCRIPT 邏輯核心 ==================== -->
+    <script>
+        // --- 1. 初見日密碼驗證 ---
+        function verifyFirstMeetDate() {
+            const inputVal = document.getElementById('first-meet-input').value.trim();
+            const lockScreen = document.getElementById('lock-screen');
+
+            if (inputVal === "727") {
+                alert("🌸 密碼正確。歡迎回家，我的專屬旅人。頁面加載中...");
+                lockScreen.style.opacity = '0';
+                lockScreen.style.pointerEvents = 'none';
+                setTimeout(() => { lockScreen.style.display = 'none'; }, 700);
+                localStorage.setItem('hasEnteredSpace', 'true');
+            } else if (inputVal === "") {
+                alert("請留下時間的鑰匙，輸入屬於我們的日子喔。");
+            } else {
+                alert("✨ 指針似乎撥錯了方向，記憶中的那天不是這裡喔...再試一次吧？");
+                document.getElementById('first-meet-input').value = "";
+            }
+        }
+
+        // --- 2. 紀念日天數自動計算 ---
+        function calculateAnniversary() {
+            const startDate = new Date(2024, 3, 11); // 2024-04-11 (月份基數為0，所以4月填3)
+            const today = new Date();
+            const timeDiff = today.getTime() - startDate.getTime();
+            const actualDays = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+
+            const daysEl = document.getElementById('anniversary-days');
+            let count = 0;
+            const target = actualDays > 0 ? actualDays : 769;
+            const duration = 1000;
+            const stepTime = Math.max(Math.floor(duration / target), 15);
+            
+            const timer = setInterval(() => {
+                count += Math.ceil(target / 40);
+                if (count >= target) {
+                    daysEl.innerText = target;
+                    clearInterval(timer);
+                } else {
+                    daysEl.innerText = count;
+                }
+            }, stepTime);
+        }
+
+        // --- 3. 音樂播放器控制 ---
+        const audio = document.getElementById('bg-audio');
+        const playBtn = document.getElementById('play-btn');
+        const playStatus = document.getElementById('play-status');
+        const progress = document.getElementById('audio-progress');
+        let progressInterval;
+
+        function togglePlay() {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                    playStatus.innerText = '播放中';
+                    playStatus.className = 'text-[10px] bg-emerald-100 text-emerald-600 px-2 py-0.5 rounded-full font-medium';
+                    startProgress();
+                }).catch(e => {
+                    alert("提示：由於瀏覽器安全限制，請先觸控網頁任意處後再點擊播放喔！");
+                });
+            } else {
+                audio.pause();
+                playBtn.innerHTML = '<i class="fa-solid fa-play ml-0.5"></i>';
+                playStatus.innerText = '已暫停';
+                playStatus.className = 'text-[10px] bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full font-medium';
+                clearInterval(progressInterval);
+            }
+        }
+
+        function startProgress() {
+            clearInterval(progressInterval);
+            progressInterval = setInterval(() => {
+                if (audio.duration) {
+                    progress.style.width = ${(audio.currentTime / audio.duration) * 100}%;
+                }
+            }, 500);
+        }
+        function prevTrack() { alert("已經是第一首囉！"); }
+        function nextTrack() { alert("敬請期待更多專屬歌單添加！"); }
+
+        // --- 4. 分頁切換系統 ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+            const targetPanel = document.getElementById(tab-${tabId});
+            if(targetPanel) targetPanel.classList.add('active');
+
+            const navButtons = document.querySelectorAll('nav button');
+            navButtons.forEach(btn => {
+                btn.classList.remove('text-rose-400', 'font-medium');
+                btn.classList.add('text-stone-400');
+            });
+            
+            const activeBtn = Array.from(navButtons).find(btn => btn.getAttribute('onclick').includes(tabId));
+            if(activeBtn) {
+                activeBtn.classList.remove('text-stone-400');
+                activeBtn.classList.add('text-rose-400', 'font-medium');
+            }
+        }
+
+        // --- 5. 聊天訊息發送邏輯 ---
+        function sendChatMessage() {
+            const inputEl = document.getElementById('chat-input');
+            const message = inputEl.innerText.trim();
+            if(!message) return;
+
+            const chatBox = document.getElementById('chat-box');
+            const userMsgHtml = `
+                <div class="flex gap-2 items-start justify-end">
+                    <div class="bg-rose-100 p-2.5 rounded-2xl rounded-tr-none text-xs shadow-sm max-w-[75%]">${message}</div>
+                    <div class="w-8 h-8 rounded-full bg-rose-300 flex-shrink-0"></div>
+                </div>`;
+            chatBox.insertAdjacentHTML('beforeend', userMsgHtml);
+            inputEl.innerHTML = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // --- 6. 朋友圈更換背景（修復版：成功儲存至 localStorage） ---
+        function changeMomentBg(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Url = e.target.result;
+                    document.getElementById('moments-bg').style.backgroundImage = url('${base64Url}');
+                    localStorage.setItem('savedMomentBg', base64Url);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // --- 7. 主頁大卡片背景更換與持久化 ---
+        function changeHeaderBg(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Url = e.target.result;
+                    document.getElementById('main-header').style.backgroundImage = url('${base64Url}');
+                    localStorage.setItem('savedHeaderBg', base64Url);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // --- 8. Zmilk地圖控制視窗 (修復功能) ---
+        function openMapSettings() { document.getElementById('map-modal').style.display = 'flex'; }
+        function closeMapSettings() { document.getElementById('map-modal').style.display = 'none'; }
+
+        // --- 9. 初始化與快取載入 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // 驗證過濾
+            if (localStorage.getItem('hasEnteredSpace') === 'true') {
+                const lockScreen = document.getElementById('lock-screen');
+                if (lockScreen) lockScreen.style.display = 'none';
+            }
+            // 載入快取背景
+            const savedHeaderBg = localStorage.getItem('savedHeaderBg');
+            if (savedHeaderBg) document.getElementById('main-header').style.backgroundImage = url('${savedHeaderBg}');
+            
+            const savedMomentBg = localStorage.getItem('savedMomentBg');
+            if (savedMomentBg) document.getElementById('moments-bg').style.backgroundImage = url('${savedMomentBg}');
+
+            // 計算天數
+            calculateAnniversary();
+
+            // 處理打字框的 Placeholder 顯示
+            const inputEl = document.getElementById('chat-input');
+            inputEl.addEventListener('focus', () => { if(inputEl.innerText==='輸入訊息...') inputEl.innerText=''; });
+        });
+    </script>
+</body>
+</html>
